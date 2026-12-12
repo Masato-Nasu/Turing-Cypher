@@ -55,3 +55,9 @@ Turing Cypher は、QRコードやバーコードのような明示的な記号�
 ## Tags
 
 `#PWA` `#TuringCypher` `#ReactionDiffusion` `#GrayScott` `#VibeCoding`
+
+## Security notice / 旧形式について
+
+This experimental legacy format uses a deterministic passphrase-derived SHA-256 XOR stream and a truncated 24-bit HMAC verifier, without a per-message random salt/nonce or a password-hardening KDF. Reusing a passphrase repeats the stream. The verifier is not a modern authenticated-encryption tag. Do not use this version to protect confidential information, credentials, or private access links. A successful decode is not a cryptographic security guarantee.
+
+Existing image format, key derivation and verifier are intentionally unchanged for compatibility. A stronger format must have a separate version and independent compatibility/security review. Input images are limited to 32 MiB and a maximum side of 4096 pixels. Password fields are masked and only results with a passing verifier are offered for copying. Image decoding itself is browser-dependent.
