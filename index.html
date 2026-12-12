@@ -29,6 +29,11 @@
       <span data-i18n="leadBody">URLを模様PNGにして、そのPNGからURLを読み出します。</span>
     </section>
 
+    <section class="notice" aria-label="Security notice">
+      <strong>LEGACY / RESEARCH ONLY</strong>
+      <span>旧形式の研究作品です。機密情報や認証リンクの保護には使用しないでください。合い言葉の再利用は避けてください。 / Experimental legacy format. Do not use for confidential or authentication URLs. Avoid passphrase reuse.</span>
+    </section>
+
     <section class="mainGrid">
       <div class="panel stepPanel">
         <div class="stepHead">
@@ -47,7 +52,7 @@
 
         <label class="field bigField">
           <span data-i18n="keySeed">合い言葉（暗号化用）</span>
-          <input id="keyInput" spellcheck="false" autocomplete="new-password" />
+          <input id="keyInput" type="password" spellcheck="false" autocomplete="new-password" />
           <small data-i18n="keySeedHint">この合い言葉がないと、あとでURLに戻せません。</small>
         </label>
 
@@ -76,7 +81,7 @@
 
         <label class="field bigField keyRequired">
           <span data-i18n="decodeKeySeed">合い言葉（復号用・必須）</span>
-          <input id="decodeKeyInput" spellcheck="false" autocomplete="new-password" />
+          <input id="decodeKeyInput" type="password" spellcheck="false" autocomplete="new-password" />
           <small data-i18n="decodeKeySeedHint">画像を作った時と同じ合い言葉を入れてください。違うと読めません。</small>
         </label>
 

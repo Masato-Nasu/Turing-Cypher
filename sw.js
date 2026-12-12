@@ -1,29 +1,27 @@
-const CACHE_NAME = 'turing-cypher-any-url-adaptive-bits-1';
-const ASSETS = [
-  './?v=turing-any-url-adaptive-bits-1',
-  './index.html?v=turing-any-url-adaptive-bits-1',
-  './style.css?v=turing-any-url-adaptive-bits-1',
-  './app.js?v=turing-any-url-adaptive-bits-1',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
-];
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin === location.origin && (url.pathname.endsWith('/app.js') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/index.html') || url.pathname === '/')) {
-    event.respondWith(fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-      return response;
-    }).catch(() => caches.match(event.request)));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+const CACHE_NAME='turing-cypher-any-url-adaptive-bits-1-security2';
+const scope=new URL(self.registration.scope);
+const root=scope.href;
+const assets=['./','./style.css?v=turing-any-url-adaptive-bits-1','./app.js?v=turing-any-url-adaptive-bits-1','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(p=>new URL(p,scope).href);
+const allowed=new Set(assets);
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE_NAME);
+ for(const url of assets){
+  const response=await fetch(new Request(url,{cache:'reload',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'}));
+  if(!response.ok||response.redirected||((response.headers.get('content-type')||'').includes('text/html')!==(url===root)))throw Error('App asset unavailable');
+  await cache.put(url,response);
+ }
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith('turing-cypher-any-url-')&&key!==CACHE_NAME)await caches.delete(key);
+ // Do not force a reload of a currently open tab.
+})()));
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||request.headers.has('Authorization')||url.origin!==scope.origin)return;
+ if(request.mode==='navigate'){
+  if(url.pathname!==scope.pathname&&url.pathname!==new URL('index.html',scope).pathname)return;
+  event.respondWith((async()=>{try{return await fetch(request,{cache:'no-store'})}catch{return (await (await caches.open(CACHE_NAME)).match(root))||Response.error()}})());return;
+ }
+ if(!allowed.has(url.href))return;
+ event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME);return (await cache.match(url.href))||fetch(request)})());
 });
