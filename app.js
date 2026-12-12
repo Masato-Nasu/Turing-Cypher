@@ -169,12 +169,12 @@
   }
   function showResult(res) {
     const ok = res && res.status === 'PASS' && res.verifierOk;
-    if (ui.resultUrl) ui.resultUrl.value = res && res.url ? res.url : '';
+    if (ui.resultUrl) ui.resultUrl.value = ok && res.url ? res.url : '';
     if (ui.resultStatusText) {
       ui.resultStatusText.textContent = ok ? tr('passMsg') : tr('failMsg');
       ui.resultStatusText.className = 'resultStatus ' + (ok ? 'passText' : 'failText');
     }
-    if (ui.copyResult) ui.copyResult.disabled = !(res && res.url);
+    if (ui.copyResult) ui.copyResult.disabled = !(ok && res.url);
   }
   function currentExpectedUrl() {
     return '';
@@ -674,6 +674,7 @@ Generating Gray-Scott field...`, 'RUNNING');
   }
   async function handleDecodeCurrent() {
     try {
+      clearResult();
       ui.decodeCurrent.disabled = true;
       if (!ui.decodeKey.value.trim()) throw new Error(tr('needDecodeKey'));
       setLog(tr('decodingCurrent'), 'RUNNING');
@@ -686,11 +687,17 @@ Generating Gray-Scott field...`, 'RUNNING');
     }
   }
   function loadFileToCanvas(file) {
+    loadedImage = null;
+    ui.decodeLoaded.disabled = true;
+    if (file.size > 32 * 1024 * 1024) return Promise.reject(new Error('Image exceeds 32 MiB'));
     return new Promise((resolve, reject) => {
       const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
       img.onload = () => {
-        loadedImage = img;
+        URL.revokeObjectURL(objectUrl);
         const s = Math.max(img.naturalWidth, img.naturalHeight);
+        if (!s || s > 4096) { reject(new Error('Image dimensions exceed 4096 pixels')); return; }
+        loadedImage = img;
         ui.canvas.width = s;
         ui.canvas.height = s;
         ctx.fillStyle = '#000';
@@ -701,8 +708,8 @@ Generating Gray-Scott field...`, 'RUNNING');
         ui.decodeCurrent.disabled = false;
         resolve();
       };
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
+      img.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Cannot load image')); };
+      img.src = objectUrl;
     });
   }
   async function handleDecodeLoaded() {
